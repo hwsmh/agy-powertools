@@ -2237,12 +2237,14 @@ test('Issue #447: composerHideVoiceButton defaults false, validates booleans, an
   assert.equal(store.reset().composerHideVoiceButton, false);
 });
 
-test('Issue #470: localizeHostUi defaults true, validates booleans, stays portable across export/import, and decouples host UI from Powertools/translation language', t => {
+test('Issue #470: localizeHostUi defaults false, validates booleans, stays portable across export/import, and decouples host UI from Powertools/translation language', t => {
   const dir = mkdtempSync(join(tmpdir(), 'agy-settings-localize-host-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const store = createSettingsStore(dir);
-  assert.equal(DEFAULT_SETTINGS.localizeHostUi, true);
-  assert.equal(store.get().localizeHostUi, true);
+  assert.equal(DEFAULT_SETTINGS.localizeHostUi, false);
+  assert.equal(store.get().localizeHostUi, false);
+  assert.equal(store.set({ language: 'zh-CN', localizeHostUi: true }).localizeHostUi, true);
+  assert.equal(createSettingsStore(dir).get().localizeHostUi, true);
   assert.equal(store.set({ language: 'zh-CN', localizeHostUi: false }).localizeHostUi, false);
   assert.equal(createSettingsStore(dir).get().localizeHostUi, false);
 
@@ -2254,6 +2256,7 @@ test('Issue #470: localizeHostUi defaults true, validates booleans, stays portab
 
   assert.equal(resolveHostUiLanguage({ enabled: true, language: 'zh-CN', localizeHostUi: true }), 'zh-CN');
   assert.equal(resolveHostUiLanguage({ enabled: true, language: 'zh-CN', localizeHostUi: false }), 'en');
+  assert.equal(resolveHostUiLanguage({ enabled: true, language: 'zh-CN' }), 'en');
   assert.equal(resolveHostUiLanguage({ enabled: false, language: 'zh-CN', localizeHostUi: true }), 'en');
   assert.equal(resolveTranslateTargetLang({ language: 'zh-CN', localizeHostUi: false, betaTranslateTargetLang: '' }), 'zh-CN');
   assert.equal(resolveTranslateTargetLang({ language: 'en', localizeHostUi: false, betaTranslateTargetLang: 'zh-CN' }), 'zh-CN');
@@ -2266,7 +2269,7 @@ test('Issue #470: localizeHostUi defaults true, validates booleans, stays portab
     settings: { localizeHostUi: false }
   });
   assert.deepEqual(imported.patch, { localizeHostUi: false });
-  assert.equal(store.reset().localizeHostUi, true);
+  assert.equal(store.reset().localizeHostUi, false);
 });
 
 test('Issue #534: a BOM-prefixed settings file is read instead of being reset to defaults', () => {
